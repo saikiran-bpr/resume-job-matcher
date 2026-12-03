@@ -178,7 +178,8 @@ tr.best td.n::after{content:" ●";color:var(--teal);font-size:11px}
   html,body{overflow:visible;background:#fff}
   #stage{position:static;display:block}
   #deck{width:1280px;height:auto;transform:none!important}
-  .slide{position:relative;display:flex!important;page-break-after:always;height:720px;animation:none}
+  .slide,.slide.on{position:relative;display:flex!important;page-break-after:always;height:720px;animation:none!important;opacity:1!important;transform:none!important}
+  .slide:last-of-type{page-break-after:auto}
   #ctrl,#bar,#hint{display:none}
 }
 </style>
