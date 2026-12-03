@@ -2,7 +2,9 @@
 
 ## Status
 
-The maintainer deployed the app at [resume-job-matcher-nlp.streamlit.app](https://resume-job-matcher-nlp.streamlit.app/) and supplied a successful Linux CPU benchmark on 25 November 2026. The reported model hash matches the frozen M4 selection. Local integration and hosted service inference have supporting evidence. Browser acceptance checks, exact deployed Git commit, and manual click-to-result timings still need confirmation before closing issue #36.
+The app is deployed at [resume-job-matcher-saikiran.streamlit.app](https://resume-job-matcher-saikiran.streamlit.app/), from `main`, on 3 December 2026. It loads the frozen M4 checkpoint from the public `pottabathini99/resume-job-matcher-weighted` repository at a pinned commit.
+
+No hosted benchmark or browser acceptance check has been recorded on this deployment yet. An earlier deployment by a previous maintainer, at a different URL, supplied a Linux CPU benchmark on 25 November 2026; those figures are retained below as historical evidence and do not describe the current app. Browser acceptance checks, hosted timings, and manual click-to-result measurements remain outstanding before closing issue #36.
 
 ## Local CPU measurements
 
@@ -30,11 +32,29 @@ Provisioning unit tests substitute the download call to check the immutable revi
 
 ## Hosted deployment record
 
+### Current deployment
+
 | Item | Result |
 |---|---|
-| App URL | [Live application](https://resume-job-matcher-nlp.streamlit.app/) |
+| App URL | [resume-job-matcher-saikiran.streamlit.app](https://resume-job-matcher-saikiran.streamlit.app/) |
+| Deployed Git commit and deployment date | Deployed from `main` on 3 December 2026; Community Cloud redeploys automatically on each push, so the live commit is the current tip of `main` |
+| Configured model repository revision | `pottabathini99/resume-job-matcher-weighted` at `c71888d7468f4ea943160c5eee341d20a77c9be1`; public repository, downloaded anonymously at first prediction |
+| Expected weight hash | `004d162ccc9daa4311ff9edeecb1e860a3638a5d0e0c530f5a929df7a40d4b72`; the published repository file carries this SHA-256, matching the frozen M4 selection |
+| Hosting Python version | Not yet recorded |
+| Hosted benchmark on this deployment | Not yet run |
+| Browser acceptance checks | Not yet run |
+| Three manual browser click-to-result timings | Not yet run |
+
+No performance measurement has been taken on this deployment. The figures below were measured on a different deployment and must not be read as describing this one.
+
+### Earlier measured deployment (historical)
+
+Measured on the previous maintainer-operated deployment at `resume-job-matcher-nlp.streamlit.app`, which is not the app linked above.
+
+| Item | Result |
+|---|---|
 | Report received | 25 November 2026; supplied by maintainer in chat |
-| Deployed Git commit and deployment date | Pending confirmation; not included in the benchmark |
+| Deployed Git commit and deployment date | Not confirmed; not included in the benchmark |
 | Hosting Python and packages | Python 3.14.10; torch 2.10.0+cpu; transformers 5.3.0; tokenizers 0.22.2; Streamlit 1.67.0; huggingface-hub 1.7.2; psutil 7.2.2 |
 | Reported hardware | Linux x86_64; 16 visible logical CPUs; 8 PyTorch threads; these counts do not establish dedicated CPU allocation |
 | Configured model repository revision | `pottabathini99/resume-job-matcher-weighted` at `c71888d7468f4ea943160c5eee341d20a77c9be1`, from maintainer setup; not captured in benchmark |
@@ -44,10 +64,10 @@ Provisioning unit tests substitute the download call to check the immutable revi
 | Warm median and P95, 20 requests | 63.812 ms median; 147.603 ms P95 |
 | Warm mean | 80.443 ms |
 | Whole-process RSS baseline and sampled peak | 689.16 MiB baseline; 689.85 MiB peak |
-| Three manual browser click-to-result timings | Pending |
-| White theme and mobile layout | Pending hosted confirmation |
-| Valid, empty, invalid, oversized, and truncated inputs | Synthetic service requests passed; browser checks pending |
-| Stale-result clearing and model-failure recovery | Pending hosted confirmation |
+| Three manual browser click-to-result timings | Not recorded |
+| White theme and mobile layout | Not recorded |
+| Valid, empty, invalid, oversized, and truncated inputs | Synthetic service requests passed; browser checks not recorded |
+| Stale-result clearing and model-failure recovery | Not recorded |
 
 [hosted_cpu.json](hosted_cpu.json) preserves the supplied benchmark values. These results exclude browser/network/rendering and Python imports. The memory baseline is already close to the sampled peak, so this is not evidence of total cold-start allocation or of the model needing only their difference. Cached files, allocator reuse, other model references, or sessions can affect the run. Do not describe the reported 0.3438 seconds as a first-download or complete app startup measurement.
 

@@ -4,7 +4,7 @@ A Streamlit application that compares an English resume with a job description a
 
 The application uses a fine-tuned, class-weighted DistilBERT checkpoint. The repository includes the data preparation, baseline methods, transformer training, experiments, and evaluation behind the prototype. Predictions support human review and do not make hiring decisions.
 
-[Live application](https://resume-job-matcher-nlp.streamlit.app/) · [Technical report](m6/ieee-report.pdf) · [Presentation PDF](m6/presentation.pdf)
+[Live application](https://resume-job-matcher-saikiran.streamlit.app/) · [Technical report](m6/ieee-report.pdf) · [Presentation PDF](m6/presentation.pdf)
 
 ## Features
 
