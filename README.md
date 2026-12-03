@@ -114,6 +114,6 @@ The [performance record](m5/performance/README.md) distinguishes model/service b
 
 ## Team
 
-Pottabathini Vivekananda · Vikas Eranki · Manasa · Bhavani Shanker
+Saikiran · Amod · Priyanshu
 
 Newton School of Technology, Rishihood University
