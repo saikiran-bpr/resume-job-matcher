@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resume-Job Matching System</title>
+<style>
+:root{
+  --ink:#14151E;
+  --ink-2:#1D1F2B;
+  --cream:#F7F3EC;
+  --cream-dim:#C9C3BA;
+  --muted:#8B8780;
+  --coral:#FF6B4A;
+  --teal:#3FBFA8;
+  --gold:#E8B04B;
+  --line:rgba(247,243,236,.14);
+  --line-solid:#E4DDD2;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--ink);
+  font-family:"Inter","Segoe UI",-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;
+  color:var(--cream);
+  -webkit-font-smoothing:antialiased;
+  overflow:hidden;
+}
+#stage{position:fixed;inset:0;display:grid;place-items:center}
+#deck{position:relative;width:1280px;height:720px;transform-origin:center center}
+
+.slide{
+  position:absolute;inset:0;
+  padding:58px 72px 64px;
+  display:none;
+  flex-direction:column;
+  background:var(--cream);
+  color:var(--ink);
+  overflow:hidden;
+}
+.slide.on{display:flex;animation:fade .45s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.slide.dark{background:var(--ink);color:var(--cream)}
+
+/* ---- chrome ---- */
+.eyebrow{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:11px;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--muted);font-weight:600;
+}
+.slide.dark .eyebrow{color:var(--cream-dim)}
+.eyebrow .rail{color:var(--coral)}
+h1{font-size:62px;line-height:1.02;letter-spacing:-.025em;font-weight:800}
+h2{font-size:38px;line-height:1.08;letter-spacing:-.02em;font-weight:800;margin:26px 0 4px}
+.rule{width:62px;height:4px;background:var(--coral);border-radius:3px;margin:14px 0 26px}
+.body{flex:1;min-height:0}
+.foot{
+  display:flex;justify-content:space-between;align-items:flex-end;
+  font-size:12px;color:var(--muted);padding-top:14px;border-top:1px solid var(--line-solid);
+}
+.slide.dark .foot{border-top-color:var(--line);color:var(--cream-dim)}
+.src{color:var(--teal);font-weight:600;text-decoration:none}
+.num{font-variant-numeric:tabular-nums;letter-spacing:.08em;font-weight:700}
+
+/* ---- layout helpers ---- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:44px;height:100%}
+.cols.wide{grid-template-columns:1.1fr .9fr}
+.stack{display:flex;flex-direction:column;gap:16px}
+.lede{font-size:21px;line-height:1.48;color:#3A3C47;max-width:46ch}
+.slide.dark .lede{color:var(--cream-dim)}
+.kicker{font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--coral);margin-bottom:10px}
+
+.card{background:#fff;border:1px solid var(--line-solid);border-radius:14px;padding:22px 24px}
+.card h3{font-size:17px;font-weight:750;margin-bottom:8px}
+.card p{font-size:15px;line-height:1.5;color:#4A4C57}
+.slide.dark .card{background:var(--ink-2);border-color:var(--line)}
+.slide.dark .card p{color:var(--cream-dim)}
+
+ul.ticks{list-style:none;display:flex;flex-direction:column;gap:13px}
+ul.ticks li{position:relative;padding-left:26px;font-size:17px;line-height:1.46;color:#3A3C47}
+ul.ticks li::before{content:"";position:absolute;left:0;top:9px;width:9px;height:9px;border-radius:50%;background:var(--teal)}
+.slide.dark ul.ticks li{color:var(--cream-dim)}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:8px}
+.step .no{font-size:12px;font-weight:800;color:var(--coral);letter-spacing:.14em}
+.step .bar{height:3px;background:var(--line-solid);border-radius:2px;margin:9px 0 14px;position:relative;overflow:hidden}
+.step .bar i{position:absolute;inset:0;width:40%;background:var(--coral);border-radius:2px}
+.step h4{font-size:19px;font-weight:750;margin-bottom:7px}
+.step p{font-size:13.5px;line-height:1.45;color:#5A5C66}
+.slide.dark .step p{color:var(--cream-dim)}
+.slide.dark .step .bar{background:var(--line)}
+
+/* definition rows */
+.rows{display:flex;flex-direction:column;gap:0}
+.row{display:grid;grid-template-columns:.85fr 1.15fr;gap:22px;padding:15px 0;border-bottom:1px solid var(--line-solid)}
+.row:last-child{border-bottom:0}
+.row dt{font-size:16.5px;font-weight:750}
+.row dd{font-size:15.5px;line-height:1.45;color:#5A5C66}
+.slide.dark .row{border-bottom-color:var(--line)}
+.slide.dark .row dd{color:var(--cream-dim)}
+
+/* stat */
+.stat{display:flex;align-items:baseline;gap:12px}
+.stat b{font-size:64px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.stat span{font-size:16px;color:#5A5C66}
+.slide.dark .stat span{color:var(--cream-dim)}
+
+/* chips */
+.chips{display:flex;gap:9px;flex-wrap:wrap;margin-top:4px}
+.chip{font-size:12.5px;font-weight:700;padding:6px 13px;border-radius:999px;border:1px solid var(--line-solid)}
+.chip.a{background:rgba(63,191,168,.14);border-color:rgba(63,191,168,.4);color:#1E6E60}
+.chip.b{background:rgba(232,176,75,.16);border-color:rgba(232,176,75,.45);color:#8A6115}
+.chip.c{background:rgba(255,107,74,.13);border-color:rgba(255,107,74,.4);color:#B33F22}
+
+/* table */
+table{width:100%;border-collapse:collapse;margin-top:6px}
+th,td{text-align:left;padding:14px 10px;border-bottom:1px solid var(--line-solid);font-size:16px}
+th{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:700}
+td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:750}
+tr.best td{color:#15806D}
+tr.best td.n::after{content:" ●";color:var(--teal);font-size:11px}
+
+/* callout */
+.note{
+  margin-top:16px;padding:14px 18px;border-left:3px solid var(--gold);
+  background:rgba(232,176,75,.11);border-radius:0 10px 10px 0;
+  font-size:14.5px;line-height:1.5;color:#6A5420;
+}
+.slide.dark .note{color:var(--gold);background:rgba(232,176,75,.09)}
+
+/* title slide */
+.title-wrap{flex:1;display:flex;flex-direction:column;justify-content:center;gap:22px}
+.badge{display:inline-flex;align-items:center;gap:9px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;color:var(--gold)}
+.badge::before{content:"";width:22px;height:2px;background:var(--gold)}
+.team{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.member{
+  font-size:14.5px;font-weight:650;padding:9px 16px;border-radius:999px;
+  border:1px solid var(--line);background:rgba(247,243,236,.05);
+}
+.inst{font-size:14px;color:var(--cream-dim);margin-top:14px;line-height:1.6}
+.glow{position:absolute;border-radius:50%;filter:blur(120px);opacity:.3;pointer-events:none}
+.g1{width:460px;height:460px;background:var(--coral);right:-130px;top:-150px}
+.g2{width:380px;height:380px;background:var(--teal);right:120px;bottom:-190px;opacity:.22}
+
+/* demo */
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:22px}
+.node{background:#fff;border:1px solid var(--line-solid);border-radius:12px;padding:14px 12px;text-align:center;position:relative}
+.node .n{font-size:11px;font-weight:800;color:var(--coral);letter-spacing:.12em}
+.node h4{font-size:15px;margin:6px 0 4px;font-weight:750}
+.node p{font-size:12px;color:#6A6C76;line-height:1.35}
+.node:not(:last-child)::after{content:"→";position:absolute;right:-11px;top:50%;transform:translateY(-50%);color:var(--coral);font-size:15px;font-weight:700;z-index:2}
+
+/* thanks */
+.links{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.lnk{
+  font-size:14px;font-weight:700;text-decoration:none;color:var(--ink);
+  background:var(--cream);padding:12px 20px;border-radius:999px;
+  display:inline-flex;align-items:center;gap:8px;transition:transform .15s;
+}
+.lnk:hover{transform:translateY(-2px)}
+.lnk.ghost{background:transparent;color:var(--cream);border:1px solid var(--line)}
+
+/* nav */
+#bar{position:fixed;left:0;top:0;height:3px;background:var(--coral);z-index:40;transition:width .3s;width:0}
+#ctrl{position:fixed;bottom:18px;right:22px;display:flex;align-items:center;gap:14px;z-index:40}
+#ctrl button{
+  width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.22);
+  background:rgba(20,21,30,.55);color:#fff;font-size:15px;cursor:pointer;backdrop-filter:blur(8px);
+}
+#ctrl button:hover{background:rgba(255,107,74,.85);border-color:transparent}
+#ctr{font-size:12px;font-weight:700;color:rgba(255,255,255,.75);background:rgba(20,21,30,.55);padding:7px 12px;border-radius:999px;backdrop-filter:blur(8px);font-variant-numeric:tabular-nums}
+.slide:not(.dark) ~ #ctrl{}
+#hint{position:fixed;bottom:22px;left:22px;font-size:11.5px;color:rgba(255,255,255,.5);z-index:40;background:rgba(20,21,30,.5);padding:6px 11px;border-radius:999px;backdrop-filter:blur(8px)}
+
+@media print{
+  @page{size:1280px 720px;margin:0}
+  html,body{overflow:visible;background:#fff}
+  #stage{position:static;display:block}
+  #deck{width:1280px;height:auto;transform:none!important}
+  .slide{position:relative;display:flex!important;page-break-after:always;height:720px;animation:none}
+  #ctrl,#bar,#hint{display:none}
+}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="stage"><div id="deck">
+
+<!-- 1 -->
+<section class="slide dark on">
+  <div class="glow g1"></div><div class="glow g2"></div>
+  <div class="eyebrow"><span>NLP Project</span><span class="rail">Resume-job matching</span></div>
+  <div class="title-wrap">
+    <span class="badge">Natural Language Processing</span>
+    <h1>Resume-Job<br>Matching System</h1>
+    <p class="lede">From understanding the problem to training, evaluation and a working application.</p>
+    <div>
+      <div class="kicker" style="margin-top:14px">Our team</div>
+      <div class="team">
+        <span class="member">Saikiran</span>
+        <span class="member">Amod</span>
+        <span class="member">Priyanshu</span>
+      </div>
+    </div>
+    <p class="inst">Newton School of Technology<br>Rishihood University</p>
+  </div>
+  <div class="foot"><span>Technical report ↗</span><span class="num">01 / 15</span></div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <div class="eyebrow"><span>Our project</span><span class="rail">Resume-job matching</span></div>
+  <h2>What we set out to solve</h2><div class="rule"></div>
+  <div class="body cols wide">
+    <div class="stack">
+      <div>
+        <div class="kicker">Problem statement</div>
+        <p class="lede">Comparing many resumes with a job description takes time and can miss suitable candidates.</p>
+      </div>
+      <div class="card">
+        <h3>Objective</h3>
+        <p>Compare the resume and job text, then suggest how well they match.</p>
+      </div>
+      <div class="note">Main user: recruiters. A person always makes the final decision — this is a review tool, with no automatic acceptance or rejection.</div>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <h3>Input</h3>
+        <p>Resume and job description, as text or PDF.</p>
+      </div>
+      <div class="card">
+        <h3>Output</h3>
+        <p>One of three labels, with coverage information.</p>
+        <div class="chips" style="margin-top:12px">
+          <span class="chip a">Good Fit</span>
+          <span class="chip b">Potential Fit</span>
+          <span class="chip c">No Fit</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span class="src">Problem brief ↗</span><span class="num">02 / 15</span></div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <div class="eyebrow"><span>Our approach</span><span class="rail">Resume-job matching</span></div>
+  <h2>How the project moved forward</h2><div class="rule"></div>
+  <div class="body">
+    <div class="steps">
+      <div class="step"><div class="no">01</div><div class="bar"><i></i></div><h4>Study</h4><p>Review earlier work and choose a practical approach.</p></div>
+      <div class="step"><div class="no">02</div><div class="bar"><i></i></div><h4>Prepare</h4><p>Study the data, clean text and create the splits.</p></div>
+      <div class="step"><div class="no">03</div><div class="bar"><i></i></div><h4>Train</h4><p>Build a baseline and fine-tune NLP models.</p></div>
+      <div class="step"><div class="no">04</div><div class="bar"><i></i></div><h4>Evaluate</h4><p>Compare results, review mistakes and test changes.</p></div>
+      <div class="step"><div class="no">05</div><div class="bar"><i></i></div><h4>Deploy</h4><p>Build the app and check how it runs.</p></div>
+    </div>
+    <div class="note" style="margin-top:38px">Each stage builds on the same task: comparing a resume with a job.</div>
+  </div>
+  <div class="foot"><span class="src">Project walkthrough ↗</span><span class="num">03 / 15</span></div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <div class="eyebrow"><span>Related work</span><span class="rail">Resume-job matching</span></div>
+  <h2>What we learned from earlier work</h2><div class="rule"></div>
+  <div class="body cols">
+    <div>
+      <div class="kicker">Why we reviewed the papers</div>
+      <ul class="ticks">
+        <li>Understand how resume-job matching has already been studied.</li>
+        <li>Check the data, method, result and limits of each approach.</li>
+        <li>Choose work that fits our data and Colab resources.</li>
+      </ul>
+      <div class="note">The calibrated matching paper gave us a practical baseline reference.</div>
+    </div>
+    <dl class="rows">
+      <div class="row"><dt>Deep Siamese Network</dt><dd>Learn similarities between both texts.</dd></div>
+      <div class="row"><dt>conSultantBERT</dt><dd>Use sentence embeddings for matching.</dd></div>
+      <div class="row"><dt>ConFit &amp; ConFit v2</dt><dd>Use more varied examples and contrastive learning.</dd></div>
+      <div class="row"><dt>Calibrated Matching</dt><dd>Use public data and clear baseline methods.</dd></div>
+    </dl>
+  </div>
+  <div class="foot"><span class="src">Five-paper comparison ↗</span><span class="num">04 / 15</span></div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <div class="eyebrow"><span>Dataset</span><span class="rail">Resume-job matching</span></div>
+  <h2>Understanding the dataset</h2><div class="rule"></div>
+  <div class="body cols">
+    <div class="stack">
+      <div class="stat"><b>8,000</b><span>resume-job pairs</span></div>
+      <p class="lede">A public dataset with resume text, job text and a fit label.</p>
+      <div class="chips">
+        <span class="chip a">Good Fit</span>
+        <span class="chip b">Potential Fit</span>
+        <span class="chip c">No Fit</span>
+      </div>
+      <p class="lede" style="font-size:16px">No Fit is the largest class, so we check results for each label.</p>
+    </div>
+    <div>
+      <div class="kicker">What we checked</div>
+      <ul class="ticks">
+        <li>Missing or empty text.</li>
+        <li>Repeated pairs and conflicting labels.</li>
+        <li>Document lengths and overlap between splits.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note">Data limits: many resumes are shared across splits, and the collection details and reuse rights remain unclear.</div>
+  <div class="foot"><span class="src">Data card and audit ↗</span><span class="num">05 / 15</span></div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <div class="eyebrow"><span>Data preparation</span><span class="rail">Resume-job matching</span></div>
+  <h2>Cleaning and splitting the data</h2><div class="rule"></div>
+  <div class="body cols">
+    <div>
+      <div class="kicker">Text preparation</div>
+      <dl class="rows">
+        <div class="row"><dt>01</dt><dd>Clean formatting and keep useful text.</dd></div>
+        <div class="row"><dt>02</dt><dd>Replace emails, URLs and phone numbers.</dd></div>
+        <div class="row"><dt>03</dt><dd>Remove conflicting pairs and duplicate copies.</dd></div>
+        <div class="row"><dt>04</dt><dd>Check that complete pairs do not overlap.</dd></div>
+      </dl>
+    </div>
+    <div class="stack">
+      <div class="card"><h3>Training</h3><p>Teach the model using labelled examples.</p></div>
+      <div class="card"><h3>Validation</h3><p>Compare models and choose the saved version.</p></div>
+      <div class="card"><h3>Test</h3><p>Evaluate the models after the choices are fixed.</p></div>
+    </div>
+  </div>
+  <div class="note">Jobs stay separate across splits; some resumes are still shared.</div>
+  <div class="foot"><span class="src">Shared split setup ↗</span><span class="num">06 / 15</span></div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <div class="eyebrow"><span>Baseline models</span><span class="rail">Resume-job matching</span></div>
+  <h2>Our baseline models</h2><div class="rule"></div>
+  <div class="body cols">
+    <div class="card">
+      <h3>TF-IDF cosine similarity</h3>
+      <p>Turn the two documents into word-based vectors, then compare their similarity using validation-selected thresholds.</p>
+    </div>
+    <div class="card">
+      <h3>TF-IDF with SGD</h3>
+      <p>Join the resume and job text, then train a classifier to predict the fit label.</p>
+    </div>
+  </div>
+  <div class="stack" style="margin-top:4px">
+    <div>
+      <div class="kicker">Why start here?</div>
+      <p class="lede">A baseline gives us a clear reference before we try more complex NLP models.</p>
+    </div>
+    <div class="note">The SGD reference was later evaluated again using the shared job-grouped splits.</div>
+  </div>
+  <div class="foot"><span class="src">Original baseline notebook ↗</span><span class="num">07 / 15</span></div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <div class="eyebrow"><span>NLP models</span><span class="rail">Resume-job matching</span></div>
+  <h2>Training the NLP models</h2><div class="rule"></div>
+  <div class="body cols">
+    <div class="card">
+      <h3>MiniLM</h3>
+      <p>A compact transformer model, fine-tuned on the labelled resume-job pairs.</p>
+    </div>
+    <div class="card">
+      <h3>DistilBERT</h3>
+      <p>Another compact transformer, with a larger model size. Gave a better validation result in our comparison.</p>
+    </div>
+  </div>
+  <div class="stack" style="margin-top:4px">
+    <div>
+      <div class="kicker">Same comparison setup</div>
+      <p class="lede">We used the same splits, labels and training settings, then selected saved models using validation macro-F1.</p>
+    </div>
+    <div class="note">DistilBERT became the model we used for further experiments.</div>
+  </div>
+  <div class="foot"><span class="src">Training notebook and saved outputs ↗</span><span class="num">08 / 15</span></div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <div class="eyebrow"><span>Improvement work</span><span class="rail">Resume-job matching</span></div>
+  <h2>Improving the model</h2><div class="rule"></div>
+  <div class="body cols">
+    <div class="card">
+      <h3>Section-aware input</h3>
+      <p><b>Idea:</b> keep more useful skills, experience and job requirements within the input limit.</p>
+      <p style="margin-top:8px"><b>Result:</b> the validation score went down, so we kept the original input policy.</p>
+    </div>
+    <div class="card">
+      <h3>Class-weighted training</h3>
+      <p><b>Idea:</b> give the smaller classes more weight during training.</p>
+      <p style="margin-top:8px"><b>Result:</b> a small validation gain, with trade-offs between classes.</p>
+    </div>
+  </div>
+  <div class="note">Long documents can still be shortened: the classifier has a 512-token pair limit. We selected the class-weighted model before the final test.</div>
+  <div class="foot"><span class="src">Experiments and comparisons ↗</span><span class="num">09 / 15</span></div>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <div class="eyebrow"><span>Model evaluation</span><span class="rail">Resume-job matching</span></div>
+  <h2>Model comparison</h2><div class="rule"></div>
+  <div class="body cols wide">
+    <div>
+      <div class="kicker">Final test comparison</div>
+      <table>
+        <tr><th>Model</th><th style="text-align:right">Macro-F1</th></tr>
+        <tr class="best"><td>TF-IDF + SGD</td><td class="n">0.406</td></tr>
+        <tr><td>DistilBERT</td><td class="n">0.363</td></tr>
+        <tr><td>Class-weighted DistilBERT</td><td class="n">0.356</td></tr>
+      </table>
+      <p style="font-size:13px;color:#6A6C76;margin-top:10px">Higher is better. Macro-F1 balances the fit labels; it is not accuracy.</p>
+    </div>
+    <div>
+      <div class="kicker">What the results show</div>
+      <ul class="ticks">
+        <li>TF-IDF scored highest on the test set.</li>
+        <li>The weighted model's small validation gain did not carry over to the test.</li>
+        <li>We kept the recorded selection and reported all fixed comparisons.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note">Quality targets were not reached. Use only as a prototype with human review.</div>
+  <div class="foot"><span class="src">Saved official-test results ↗</span><span class="num">10 / 15</span></div>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+  <div class="eyebrow"><span>Error and robustness checks</span><span class="rail">Resume-job matching</span></div>
+  <h2>Errors and input checks</h2><div class="rule"></div>
+  <div class="body cols">
+    <div>
+      <div class="kicker">Common problems</div>
+      <ul class="ticks">
+        <li>Useful details can be lost from long inputs.</li>
+        <li>General experience may not meet a specialist requirement.</li>
+        <li>Some text is noisy or does not clearly agree with its label.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="kicker">Input checks</div>
+      <ul class="ticks">
+        <li>We changed spacing and letter case.</li>
+        <li>We changed document order and added unrelated text.</li>
+        <li>We removed skills sections to test sensitivity.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note">The model still misses suitable pairs and can change its prediction when context changes. These checks show limitations; they do not prove what caused a prediction or that every change is an error.</div>
+  <div class="foot"><span class="src">Error analysis and robustness evidence ↗</span><span class="num">11 / 15</span></div>
+</section>
+
+<!-- 12 -->
+<section class="slide">
+  <div class="eyebrow"><span>Application workflow</span><span class="rail">Resume-job matching</span></div>
+  <h2>How the app works</h2><div class="rule"></div>
+  <div class="body">
+    <div class="flow">
+      <div class="node"><div class="n">01</div><h4>Upload / paste</h4><p>Resume and job</p></div>
+      <div class="node"><div class="n">02</div><h4>Read</h4><p>PDF text or OCR</p></div>
+      <div class="node"><div class="n">03</div><h4>Review</h4><p>Edit the text</p></div>
+      <div class="node"><div class="n">04</div><h4>Predict</h4><p>Trained DistilBERT</p></div>
+      <div class="node"><div class="n">05</div><h4>Display</h4><p>Label and coverage</p></div>
+    </div>
+    <div class="cols">
+      <div class="card"><h3>PDF and OCR</h3><p>Embedded PDF text is read first. Scanned pages use local English OCR.</p></div>
+      <div class="card"><h3>Model input limit</h3><p>The app warns when the model shortens the text. Full PDF reading does not mean full model coverage.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span class="src">Application code and PDF/OCR workflow ↗</span><span class="num">12 / 15</span></div>
+</section>
+
+<!-- 13 -->
+<section class="slide dark">
+  <div class="glow g2" style="right:-120px;top:40px;opacity:.18"></div>
+  <div class="eyebrow"><span>Live demonstration</span><span class="rail">Resume-job matching</span></div>
+  <h2>Application demo</h2><div class="rule"></div>
+  <div class="body cols">
+    <div class="stack">
+      <dl class="rows">
+        <div class="row"><dt>01</dt><dd>Add both documents.</dd></div>
+        <div class="row"><dt>02</dt><dd>Check and edit the text.</dd></div>
+        <div class="row"><dt>03</dt><dd>Review the label and coverage.</dd></div>
+      </dl>
+      <div class="links" style="margin-top:8px">
+        <a class="lnk" href="https://resume-job-matcher-saikiran.streamlit.app/" target="_blank" rel="noopener">Open the live app ↗</a>
+      </div>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;justify-content:center">
+      <h3 style="color:var(--gold)">Demo note</h3>
+      <p>Actual local result using a fictional example. No real resume data is used in this demonstration.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Live application and deployment setup ↗</span><span class="num">13 / 15</span></div>
+</section>
+
+<!-- 14 -->
+<section class="slide">
+  <div class="eyebrow"><span>Delivery and next steps</span><span class="rail">Resume-job matching</span></div>
+  <h2>Conclusion and next steps</h2><div class="rule"></div>
+  <div class="body cols">
+    <div>
+      <div class="kicker">What we built</div>
+      <ul class="ticks">
+        <li>A repeatable data and model-training workflow.</li>
+        <li>Model comparisons, error reviews and input checks.</li>
+        <li>A deployed text/PDF app with OCR and safe error handling.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="kicker">What comes next</div>
+      <ul class="ticks">
+        <li>Improve matching quality and long-document handling.</li>
+        <li>Check data rights, labels and results on new applicants.</li>
+        <li>Measure recruiter agreement and time saved.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note">The app works, but the original quality targets were not reached and business benefits remain unmeasured.</div>
+  <div class="foot"><span class="src">Technical report and project evidence ↗</span><span class="num">14 / 15</span></div>
+</section>
+
+<!-- 15 -->
+<section class="slide dark">
+  <div class="glow g1"></div><div class="glow g2"></div>
+  <div class="eyebrow"><span>Resume-job matching system</span><span class="rail">Resume-job matching</span></div>
+  <div class="title-wrap">
+    <span class="badge">Thank you</span>
+    <h1>Questions?</h1>
+    <p class="lede">Saikiran · Amod · Priyanshu</p>
+    <div class="links">
+      <a class="lnk" href="https://resume-job-matcher-saikiran.streamlit.app/" target="_blank" rel="noopener">Live application ↗</a>
+      <a class="lnk ghost" href="https://github.com/saikiran-bpr/resume-job-matcher" target="_blank" rel="noopener">Project repository ↗</a>
+    </div>
+    <p class="inst">Newton School of Technology · Rishihood University</p>
+  </div>
+  <div class="foot"><span>Technical report ↗</span><span class="num">15 / 15</span></div>
+</section>
+
+</div></div>
+
+<div id="ctrl">
+  <span id="ctr">01 / 15</span>
+  <button id="prev" aria-label="Previous slide">‹</button>
+  <button id="next" aria-label="Next slide">›</button>
+</div>
+<div id="hint">← → or Space to navigate · F fullscreen · P print to PDF</div>
+
+<script>
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var i=0, bar=document.getElementById('bar'), ctr=document.getElementById('ctr');
+  function pad(n){return (n<10?'0':'')+n;}
+  function show(n){
+    i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach(function(s,k){s.classList.toggle('on',k===i);});
+    bar.style.width=((i+1)/slides.length*100)+'%';
+    ctr.textContent=pad(i+1)+' / '+slides.length;
+    location.hash=i+1;
+  }
+  function fit(){
+    var d=document.getElementById('deck');
+    var s=Math.min(window.innerWidth/1280, window.innerHeight/720);
+    d.style.transform='scale('+s+')';
+  }
+  document.getElementById('next').onclick=function(){show(i+1);};
+  document.getElementById('prev').onclick=function(){show(i-1);};
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();show(i+1);}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();show(i-1);}
+    else if(e.key==='Home'){show(0);}
+    else if(e.key==='End'){show(slides.length-1);}
+    else if(e.key.toLowerCase()==='f'){
+      if(document.fullscreenElement){document.exitFullscreen();}
+      else{document.documentElement.requestFullscreen();}
+    }
+    else if(e.key.toLowerCase()==='p'){window.print();}
+  });
+  window.addEventListener('resize',fit);
+  var start=parseInt((location.hash||'#1').slice(1),10);
+  fit(); show(isNaN(start)?0:start-1);
+})();
+</script>
+</body>
+</html>
