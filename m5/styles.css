@@ -1,0 +1,393 @@
+/* White document workspace with restrained review colors. Informed by unslop by Damir Sokolovsky,
+   https://x.com/heydamir, CC BY 4.0. See UI_DESIGN.md for the audit. */
+:root {
+    color-scheme: light;
+    --ink: #202824;
+    --secondary: #505e57;
+    --muted: #65736b;
+    --line: #dce4df;
+    --accent: #1d655a;
+    --accent-hover: #164f47;
+    --accent-soft: #edf5f2;
+    --positive: #30654e;
+    --caution: #85571d;
+    --negative: #8d493d;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html, body, .stApp,
+[data-testid="stAppViewContainer"], [data-testid="stMain"] {
+    background: #ffffff !important;
+    color: var(--ink) !important;
+}
+
+header[data-testid="stHeader"], #MainMenu,
+[data-testid="stToolbar"], [data-testid="stDecoration"] {
+    display: none !important;
+}
+
+[data-testid="stMainBlockContainer"] {
+    max-width: 1280px;
+    padding: 32px 40px 24px;
+}
+
+[data-testid="stVerticalBlock"] {
+    gap: 12px;
+}
+
+h1 {
+    font-family: Georgia, "Times New Roman", serif !important;
+    color: var(--ink) !important;
+    font-size: 36px !important;
+    line-height: 1.2 !important;
+    font-weight: 400 !important;
+    letter-spacing: -0.02em;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+p, button, textarea, input {
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.st-key-page_heading {
+    padding-bottom: 20px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+}
+
+.st-key-page_heading p {
+    color: var(--secondary);
+    margin: 0;
+}
+
+[data-testid="stCaptionContainer"],
+[data-testid="stCaptionContainer"] p {
+    color: var(--muted) !important;
+    font-size: 12px !important;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+    margin: 0;
+    opacity: 1;
+}
+
+.st-key-resume_panel, .st-key-job_panel {
+    background: #ffffff !important;
+    border-radius: 12px;
+}
+
+
+.st-key-resume_panel,
+.st-key-job_panel {
+    border-color: var(--line) !important;
+    gap: 12px;
+}
+
+.st-key-resume_panel:has(.is-ready),
+.st-key-job_panel:has(.is-ready) {
+    border-color: #c4d7cf !important;
+}
+
+.st-key-resume_source_row,
+.st-key-job_source_row {
+    min-height: 44px;
+    align-items: center;
+}
+
+.document-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 28px;
+}
+
+.document-heading h2 {
+    padding: 0 !important;
+    margin: 0;
+    font-family: inherit;
+    font-size: 16px !important;
+    font-weight: 500 !important;
+    line-height: 1.5;
+    color: var(--ink) !important;
+}
+
+.document-number {
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    background: var(--accent-soft);
+    border: 1px solid #d4e4de;
+    border-radius: 4px;
+    font: 12px/1 ui-monospace, SFMono-Regular, Consolas, monospace;
+    color: var(--accent);
+}
+
+.document-state {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 12px;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.document-state::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #a5b0a9;
+}
+
+.document-state.is-ready {
+    color: var(--accent);
+}
+
+.document-state.is-ready::before {
+    background: var(--accent);
+}
+
+[data-testid="stRadio"], [data-testid="stCheckbox"],
+[data-testid="stFileUploader"], [data-testid="stFileUploaderDropzone"] {
+    background: #ffffff !important;
+    color: var(--ink) !important;
+    color-scheme: light;
+}
+
+[data-testid="stRadioGroup"] {
+    gap: 20px;
+    min-height: 32px;
+}
+
+[data-testid="stRadio"] p,
+[data-testid="stCheckbox"] p {
+    font-size: 13px;
+}
+
+[data-testid="stTextArea"] textarea {
+    background: #ffffff !important;
+    color: var(--ink) !important;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.65;
+    padding: 12px 16px;
+    caret-color: var(--accent);
+}
+
+[data-testid="stTextAreaRootElement"],
+[data-testid="stTextArea"] [data-baseweb="textarea"] {
+    background: #ffffff !important;
+    border-color: var(--line);
+    border-radius: 8px;
+    transition: border-color 160ms var(--ease);
+}
+
+[data-testid="stTextArea"] textarea::placeholder {
+    color: var(--muted) !important;
+    opacity: 1;
+}
+
+button[kind="primary"], button[kind="secondary"],
+[data-testid="stPopoverButton"] {
+    min-height: 40px;
+    padding: 8px 16px;
+    background: #ffffff !important;
+    color: var(--ink) !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 8px;
+    box-shadow: none !important;
+    transition: background-color 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease);
+}
+
+button[kind="primary"] {
+    min-width: 176px;
+    background: var(--accent) !important;
+    border-color: var(--accent) !important;
+    color: #ffffff !important;
+    font-weight: 500;
+}
+
+button[kind="primary"] p {
+    color: #ffffff !important;
+}
+
+button[kind="secondary"]:hover,
+[data-testid="stPopoverButton"]:hover {
+    border-color: #89aaa0 !important;
+    background: #f4f8f6 !important;
+}
+
+button[kind="primary"]:hover {
+    background: var(--accent-hover) !important;
+    border-color: var(--accent-hover) !important;
+}
+
+button:disabled, button[kind="primary"]:disabled,
+button[kind="primary"]:disabled p {
+    background: #f3f6f4 !important;
+    color: #65736b !important;
+    border-color: var(--line) !important;
+    cursor: not-allowed;
+}
+
+button:focus-visible, textarea:focus-visible,
+input:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--accent) !important;
+    outline-offset: 3px;
+}
+
+.st-key-analysis_actions {
+    padding: 4px 0;
+    min-height: 48px;
+}
+
+.st-key-result_panel {
+    background: #f7f9f8 !important;
+    border-radius: 12px;
+    border-color: var(--line) !important;
+    border-left: 4px solid #a7b9af !important;
+}
+
+.result-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 20px;
+}
+
+.result-meta span:last-child {
+    font-variant-numeric: tabular-nums;
+}
+
+.st-key-result_panel:has(.result-tone-good) {
+    background: #f0f7f3 !important;
+    border-color: #cfdfd5 !important;
+    border-left-color: var(--positive) !important;
+}
+
+.st-key-result_panel:has(.result-tone-potential) {
+    background: #fcf7ee !important;
+    border-color: #e7dcc8 !important;
+    border-left-color: var(--caution) !important;
+}
+
+.st-key-result_panel:has(.result-tone-no-fit),
+.st-key-result_panel:has(.result-tone-error) {
+    background: #fcf4f1 !important;
+    border-color: #e8d6cf !important;
+    border-left-color: var(--negative) !important;
+}
+
+.st-key-result_panel [data-testid="stVerticalBlock"] {
+    gap: 8px;
+}
+
+.st-key-result_panel h3 {
+    color: var(--ink) !important;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 24px !important;
+    line-height: 1.3;
+    font-weight: 400;
+    letter-spacing: 0;
+    padding: 0 !important;
+}
+
+.st-key-result_panel:has(.result-tone-good) h3 {
+    color: var(--positive) !important;
+}
+
+.st-key-result_panel:has(.result-tone-potential) h3 {
+    color: var(--caution) !important;
+}
+
+.st-key-result_panel:has(.result-tone-no-fit) h3 {
+    color: var(--negative) !important;
+}
+
+.st-key-result_panel p {
+    color: var(--secondary);
+    margin-bottom: 0;
+}
+
+[data-testid="stExpander"], [data-testid="stExpander"] details,
+[data-testid="stExpander"] summary, [data-testid="stAlert"],
+[data-testid="stAlertContainer"], [data-testid="stPopoverBody"] {
+    background: #ffffff !important;
+    color: var(--ink) !important;
+    border-color: var(--line) !important;
+    box-shadow: none;
+}
+
+[data-testid="stExpander"] summary {
+    min-height: 36px;
+    font-size: 13px;
+}
+
+input[type="radio"], input[type="checkbox"] {
+    accent-color: var(--accent);
+}
+
+@media (max-width: 700px) {
+    [data-testid="stMainBlockContainer"] {
+        padding: 24px 16px;
+    }
+    h1 {
+        font-size: 30px !important;
+        letter-spacing: 0;
+    }
+    .st-key-page_heading {
+        padding-bottom: 16px;
+        margin-bottom: 0;
+    }
+    .st-key-page_heading [data-testid="stHorizontalBlock"],
+    .st-key-input_columns [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"]) {
+        flex-direction: column;
+        gap: 12px;
+    }
+    .st-key-page_heading [data-testid="stColumn"],
+    .st-key-input_columns [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+        width: 100% !important;
+        flex: 1 1 100% !important;
+    }
+    .st-key-input_actions,
+    .st-key-input_actions [data-testid="stHorizontalBlock"] {
+        flex-direction: row !important;
+        justify-content: flex-start;
+    }
+    .st-key-analysis_actions {
+        flex-wrap: wrap;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+/* Streamlit subtracts a paragraph's default bottom margin at the markdown
+   wrapper. Our typography removes that paragraph margin, so cancel the
+   corresponding wrapper compensation as well. */
+[data-testid="stMain"] [data-testid="stMarkdownContainer"] {
+    margin-bottom: 0 !important;
+}
+
+.st-key-page_heading [data-testid="stVerticalBlock"] {
+    gap: 4px;
+}
+
+.st-key-page_heading h1 {
+    line-height: 1.2 !important;
+}
+
+.st-key-result_panel [data-testid="stHeading"] {
+    margin: 0;
+}
